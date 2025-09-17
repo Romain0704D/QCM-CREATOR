@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Créateur de QCM</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 2rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(86, 171, 47, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: white;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-1px);
+        }
+
+        .questions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .question-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group.full-width {
+            flex: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .options-container {
+            margin-top: 1rem;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            align-items: center;
+        }
+
+        .option-input {
+            flex: 1;
+        }
+
+        .add-option-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .remove-option-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .correct-answers-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #e8f5e8;
+            border-radius: 8px;
+        }
+
+        .json-preview {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 1rem;
+            color: #495057;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: auto;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Créateur de QCM</h1>
+            <p>Créez facilement vos questionnaires au format JSON</p>
+        </header>
+
+        <main class="main-content">
+            <div class="controls">
+                <button class="btn btn-primary" onclick="createNewQuestion()">
+                    ➕ Ajouter une question
+                </button>
+                <button class="btn btn-success" onclick="exportJSON()">
+                    💾 Télécharger JSON
+                </button>
+            </div>
+
+            <div id="questionsContainer" class="questions-container">
+                <div class="empty-state">
+                    <h3>Aucune question ajoutée</h3>
+                    <p>Cliquez sur "Ajouter une question" pour commencer</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">Aperçu JSON :</h3>
+                <div id="jsonPreview" class="json-preview">
+{
+  "qcm": []
+}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Variables globales
+        const questionsData = [];
+
+        // Fonction principale pour ajouter une question
+        function createNewQuestion() {
+            const newQuestion = {
+                id: '',
+                type: 0,
+                question: '',
+                options: [],
+                correct_answer: ''
+            };
+            
+            // Ajouter la nouvelle question au début de la liste
+            questionsData.unshift(newQuestion);
+            refreshQuestionIds();
+            displayAllQuestions();
+        }
+
+        // Met à jour tous les IDs des questions
+        function refreshQuestionIds() {
+            // Donne à la question la plus récente le plus grand ID
+            questionsData.forEach((q, idx) => {
+                q.id = `Q${questionsData.length - idx}`;
+            });
+        }
+
+        // Affiche toutes les questions
+        function displayAllQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            if (questionsData.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Aucune question ajoutée</h3>
+                        <p>Cliquez sur "Ajouter une question" pour commencer</p>
+                    </div>
+                `;
+            } else {
+                questionsData.forEach((question, index) => {
+                    buildQuestionCard(question, index);
+                });
+            }
+            
+            refreshJSONPreview();
+        }
+
+        // Construit une carte de question
+        function buildQuestionCard(question, index) {
+            const container = document.getElementById('questionsContainer');
+            
+            const questionCard = document.createElement('div');
+            questionCard.className = 'question-card';
+            
+            // Construire le HTML des options de manière sécurisée
+            let optionsHTML = '';
+            if (question.type === 0 && Array.isArray(question.options)) {
+                optionsHTML = question.options.map((option, optIdx) => `
+                    <div class="option-row">
+                        <input type="text" class="option-input" value="${sanitizeText(option)}" 
+                               onchange="modifyOption(${index}, ${optIdx}, this.value)">
+                        <button class="remove-option-btn" onclick="deleteOption(${index}, ${optIdx})">✕</button>
+                    </div>
+                `).join('');
+            }
+            
+            questionCard.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">${questionsData.length - index}</div>
+                    <button class="btn btn-danger" onclick="deleteQuestion(${index})">
+                        🗑️ Supprimer
+                    </button>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>ID de la question</label>
+                        <input type="text" value="${sanitizeText(question.id)}" readonly 
+                               style="background-color: #f8f9fa; color: #6c757d;">
+                    </div>
+                    <div class="form-group">
+                        <label>Type de question</label>
+                        <select onchange="switchQuestionType(${index}, parseInt(this.value))">
+                            <option value="0" ${question.type === 0 ? 'selected' : ''}>QCM (type 0)</option>
+                            <option value="1" ${question.type === 1 ? 'selected' : ''}>Texte libre (type 1)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label>Question</label>
+                    <textarea placeholder="Saisissez votre question..." onchange="modifyQuestion(${index}, 'question', this.value)">${sanitizeText(question.question)}</textarea>
+                </div>
+                
+                <div class="options-container" style="display: ${question.type === 0 ? 'block' : 'none'}">
+                    <label>Options de réponse</label>
+                    <div>
+                        ${optionsHTML}
+                    </div>
+                    <button class="add-option-btn" onclick="insertOption(${index})">➕ Ajouter une option</button>
+                </div>
+                
+                <div class="correct-answers-section">
+                    <label>Réponse(s) correcte(s)</label>
+                    <div>
+                        ${buildCorrectAnswers(question, index)}
+                    </div>
+                </div>
+            `;
+            
+            container.appendChild(questionCard);
+        }
+
+        // Construit la section des réponses correctes
+        function buildCorrectAnswers(question, index) {
+            if (question.type === 1) {
+                // Type texte libre
+                return `<input type="text" placeholder="Réponse attendue..." 
+                               value="${sanitizeText(question.correct_answer || '')}" 
+                               onchange="modifyQuestion(${index}, 'correct_answer', this.value)">`;
+            } else {
+                // Type QCM
+                if (!Array.isArray(question.options) || question.options.length === 0) {
+                    return '<p style="color: #6c757d; font-style: italic;">Ajoutez d\'abord des options pour définir les bonnes réponses</p>';
+                }
+                
+                return question.options.map((option, optIdx) => {
+                    const isChecked = checkIfCorrectAnswer(question.correct_answer, option);
+                    return `
+                        <div style="margin-bottom: 0.5rem;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; font-weight: normal;">
+                                <input type="checkbox" 
+                                       ${isChecked ? 'checked' : ''}
+                                       onchange="switchCorrectAnswer(${index}, ${optIdx})">
+                                <span>${sanitizeText(option)}</span>
+                            </label>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Sécurise le texte pour éviter l'injection HTML
+        function sanitizeText(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Vérifie si une option est une réponse correcte
+        function checkIfCorrectAnswer(correctAnswer, option) {
+            if (Array.isArray(correctAnswer)) {
+                return correctAnswer.includes(option);
+            }
+            return correctAnswer === option;
+        }
+
+        // Bascule une réponse correcte
+        function switchCorrectAnswer(questionIndex, optionIndex) {
+            const question = questionsData[questionIndex];
+            const option = question.options[optionIndex];
+            let correctAnswer = question.correct_answer;
+            
+            if (typeof correctAnswer === 'string') {
+                correctAnswer = correctAnswer ? [correctAnswer] : [];
+            }
+            
+            if (!Array.isArray(correctAnswer)) {
+                correctAnswer = [];
+            }
+            
+            const idx = correctAnswer.indexOf(option);
+            if (idx > -1) {
+                correctAnswer.splice(idx, 1);
+            } else {
+                correctAnswer.push(option);
+            }
+            
+            // Si une seule réponse, la stocker comme string, sinon comme array
+            if (correctAnswer.length === 1) {
+                question.correct_answer = correctAnswer[0];
+            } else if (correctAnswer.length === 0) {
+                question.correct_answer = '';
+            } else {
+                question.correct_answer = correctAnswer;
+            }
+            
+            refreshJSONPreview();
+            displayAllQuestions();
+        }
+
+        // Change le type de question
+        function switchQuestionType(index, newType) {
+            questionsData[index].type = newType;
+            
+            // Réinitialiser les options et réponses selon le type
+            if (newType === 1) {
+                questionsData[index].options = "";
+                questionsData[index].correct_answer = '';
+            } else {
+                questionsData[index].options = [];
+                questionsData[index].correct_answer = '';
+            }
+            
+            displayAllQuestions();
+        }
+
+        // Ajoute une option
+        function insertOption(questionIndex) {
+            if (!Array.isArray(questionsData[questionIndex].options)) {
+                questionsData[questionIndex].options = [];
+            }
+            questionsData[questionIndex].options.push('');
+            displayAllQuestions();
+        }
+
+        // Supprime une option
+        function deleteOption(questionIndex, optionIndex) {
+            if (!Array.isArray(questionsData[questionIndex].options)) {
+                return;
+            }
+            
+            const removedOption = questionsData[questionIndex].options[optionIndex];
+            questionsData[questionIndex].options.splice(optionIndex, 1);
+            
+            // Nettoyer les réponses correctes
+            const question = questionsData[questionIndex];
+            if (Array.isArray(question.correct_answer)) {
+                question.correct_answer = question.correct_answer.filter(answer => answer !== removedOption);
+                if (question.correct_answer.length === 1) {
+                    question.correct_answer = question.correct_answer[0];
+                } else if (question.correct_answer.length === 0) {
+                    question.correct_answer = '';
+                }
+            } else if (question.correct_answer === removedOption) {
+                question.correct_answer = '';
+            }
+            
+            displayAllQuestions();
+        }
+
+        // Modifie une option
+        function modifyOption(questionIndex, optionIndex, value) {
+            if (!Array.isArray(questionsData[questionIndex].options)) {
+                return;
+            }
+            
+            const oldValue = questionsData[questionIndex].options[optionIndex];
+            questionsData[questionIndex].options[optionIndex] = value;
+            
+            // Mettre à jour les réponses correctes si nécessaire
+            const question = questionsData[questionIndex];
+            if (Array.isArray(question.correct_answer)) {
+                const idx = question.correct_answer.indexOf(oldValue);
+                if (idx > -1) {
+                    question.correct_answer[idx] = value;
+                }
+            } else if (question.correct_answer === oldValue) {
+                question.correct_answer = value;
+            }
+            
+            refreshJSONPreview();
+        }
+
+        // Modifie une question
+        function modifyQuestion(index, field, value) {
+            questionsData[index][field] = value;
+            refreshJSONPreview();
+        }
+
+        // Supprime une question
+        function deleteQuestion(index) {
+            questionsData.splice(index, 1);
+            refreshQuestionIds();
+            displayAllQuestions();
+        }
+
+        // Met à jour l'aperçu JSON
+        function refreshJSONPreview() {
+            const preview = document.getElementById('jsonPreview');
+            const qcmData = {
+                qcm: questionsData.filter(q => q.question.trim() !== '')
+            };
+            preview.textContent = JSON.stringify(qcmData, null, 2);
+        }
+
+        // Télécharge le fichier JSON
+        function exportJSON() {
+            if (questionsData.length === 0) {
+                alert('Ajoutez au moins une question avant de télécharger.');
+                return;
+            }
+            
+            const qcmData = {
+                qcm: questionsData.filter(q => q.question.trim() !== '')
+            };
+            
+            const dataStr = JSON.stringify(qcmData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'qcm.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function afficherQuestions() {
+            const liste = document.getElementById('questionsList');
+            liste.innerHTML = "";
+            // Affiche du plus récent au plus ancien
+            for (let i = questions.length - 1; i >= 0; i--) {
+                const li = document.createElement('li');
+                li.textContent = questions[i];
+                liste.appendChild(li);
+            }
+        }
+    </script>
+</body>
+</html>
